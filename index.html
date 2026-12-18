@@ -370,6 +370,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
 .jumpbar{display:none}
 @media (max-width:820px){.jumpbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}.jumpbar a{background:rgba(255,255,255,.92);color:var(--leaf-deep);text-decoration:none;font:600 14px/1 var(--body);padding:10px 14px;border-radius:999px}}
 .sec.compact{padding:clamp(14px,2vw,22px) clamp(16px,2.4vw,28px)}.cprow{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.ctitle{margin:6px 0 0;font:900 clamp(20px,2.4vw,26px)/1.15 var(--display);color:var(--leaf-deep)}.cprow .readings{margin:0}
+#shadowing .sechead{display:none}
 /* ---------- PHONES ---------- */
 @media (max-width:820px){
   .hero{height:auto;padding-bottom:28px}
@@ -529,8 +530,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
 
 
     <section class="block sec" id="shadowing" aria-labelledby="shTitle">
-      <div class="sechead"><div class="eyebrow">Shadowing</div><h2 id="shTitle"><span class="t" data-en="Listen, then speak right after the voice" data-vi="Nghe rồi nói đuổi theo giọng bản xứ">Listen, then speak right after the voice</span></h2>
-        <p><span class="t" data-en="Listen to one sentence, say it out loud with the same rhythm, then record yourself and compare. Tap any word to look it up and save it to My Vocabulary." data-vi="Nghe một câu, nói to theo đúng nhịp và ngữ điệu, rồi ghi âm giọng mình để so sánh. Bấm vào từ bất kỳ để tra nghĩa và lưu vào Sổ từ vựng.">Listen to one sentence, say it out loud with the same rhythm, then record yourself and compare. Tap any word to look it up and save it to My Vocabulary.</span></p></div>
+      <div class="cprow" style="margin-bottom:12px"><div><div class="eyebrow">Shadowing</div><h2 id="shTitle" class="ctitle"><span class="t" data-en="Shadow your own course audio" data-vi="Nói đuổi theo audio khoá học của bạn" data-inline="1">Shadow your own course audio</span></h2></div></div>
       <div class="topics" id="shModes" role="tablist" aria-label="Shadowing"></div>
       <div id="shBody"></div>
     </section>
@@ -1074,8 +1074,9 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     afternoon:['noun','ˌɑːftəˈnuːn','ˌæftərˈnuːn','buổi chiều',[['the part of the day from midday until about six o\'clock','See you on Saturday afternoon.']]],
     usually:['adverb','ˈjuːʒuəli','ˈjuːʒuəli','thường thường',[['in the way that happens most often','I usually get up at six.']]]
   };
-  let SH={m:'sent',p:0,i:0,rep:1,spd:.85,acc:'us',hide:false,auto:false,c:0,l:0,t:0,chunk:5,crep:1,aspd:1};
+  let SH={m:'audio',p:0,i:0,rep:1,spd:.85,acc:'us',hide:false,auto:false,c:0,l:0,t:0,chunk:5,crep:1,aspd:1};
   try{Object.assign(SH,JSON.parse(localStorage.getItem('mb-shadow')||'{}'))}catch(e){}
+  if(SH.m==='sent') SH.m='audio';
   const saveSH=()=>{try{localStorage.setItem('mb-shadow',JSON.stringify(SH))}catch(e){}};
   let VOC=[]; try{VOC=JSON.parse(localStorage.getItem('mb-vocab')||'[]')||[]}catch(e){}
   const saveV=()=>{try{localStorage.setItem('mb-vocab',JSON.stringify(VOC))}catch(e){}};
@@ -1292,7 +1293,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     const L=C.lessons[SH.l]; if(SH.t>=L.audio.length) SH.t=0;
     const tr=L.audio[SH.t], ok=shAvail(tr[1]);
     const opt=(act,v,cur,lab)=>`<button class="mini" type="button" data-act="${act}" data-arg="${v}" aria-pressed="${v==cur}">${lab}</button>`;
-    return `<p class="tip">${T('Shadow the real Effortless English audio. Turn on “Pause every …” and the player stops after each short part so you can repeat it, then carries on.','Nhại theo đúng audio Effortless English. Bật "Dừng sau mỗi …" thì máy sẽ tự dừng sau từng đoạn ngắn để bạn nói lại, rồi phát tiếp.')}</p>
+    return `<p class="tip" style="margin:0 0 8px">${T('Pick a lesson, press play. The player pauses after each short part so you can repeat it.','Chọn bài rồi bấm phát. Máy tự dừng sau mỗi đoạn ngắn để bạn nói lại.')}</p>
     <div class="shsel">
       <select data-act="selc" aria-label="${T('Course','Khoá học')}">${cs.map(x=>`<option value="${x.i}" ${x.i===SH.c?'selected':''}>${esc(cname(x.c))}</option>`).join('')}</select>
       <select data-act="sell" aria-label="${T('Lesson','Bài')}">${ls.map(x=>`<option value="${x.i}" ${x.i===SH.l?'selected':''}>${esc(x.L.title)}</option>`).join('')}</select>
@@ -1368,7 +1369,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     if(SH.m==='audio') wireAud();
   }
   function drawShadow(){
-    document.getElementById('shModes').innerHTML=[['sent',T('Sentence by sentence','Từng câu')],['audio',T('Lesson audio','Audio bài học')],['vocab',T('My Vocabulary','Sổ từ vựng')+' · '+VOC.length]]
+    document.getElementById('shModes').innerHTML=[['audio',T('Lesson audio','Audio bài học')],['vocab',T('My Vocabulary','Sổ từ vựng')+' · '+VOC.length]]
       .map(m=>`<button class="chip" type="button" role="tab" data-act="mode" data-arg="${m[0]}" aria-selected="${SH.m===m[0]}" aria-pressed="${SH.m===m[0]}">${m[1]}</button>`).join('');
     drawBody();
   }
