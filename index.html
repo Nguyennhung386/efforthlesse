@@ -369,6 +369,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
 @media (max-width:700px){.shsel{grid-template-columns:1fr}#shadowing .topics{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding:0 4px 4px}#shadowing .topics .chip{flex:none}#shadowing .topics::-webkit-scrollbar{display:none}}
 .jumpbar{display:none}
 @media (max-width:820px){.jumpbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}.jumpbar a{background:rgba(255,255,255,.92);color:var(--leaf-deep);text-decoration:none;font:600 14px/1 var(--body);padding:10px 14px;border-radius:999px}}
+.sec.compact{padding:clamp(14px,2vw,22px) clamp(16px,2.4vw,28px)}.cprow{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.ctitle{margin:6px 0 0;font:900 clamp(20px,2.4vw,26px)/1.15 var(--display);color:var(--leaf-deep)}.cprow .readings{margin:0}
 /* ---------- PHONES ---------- */
 @media (max-width:820px){
   .hero{height:auto;padding-bottom:28px}
@@ -509,11 +510,10 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
 
     </div>
 
-    <section class="block sec" id="pron" aria-labelledby="pronTitle">
-      <div class="sechead"><div class="eyebrow"><span class="t" data-en="Pronunciation" data-vi="Luyện phát âm" data-inline="1">Pronunciation</span></div><h2 id="pronTitle"><span class="t" data-en="Pronunciation practice" data-vi="Luyện phát âm">Pronunciation practice</span></h2>
-        <p><span class="t" data-en="Practise with your own Pronunciation (2018) units and Pronunciation Workshop videos." data-vi="Luyện cùng các unit Pronunciation (2018) và video Pronunciation Workshop của bạn.">Practise with your own Pronunciation (2018) units and Pronunciation Workshop videos.</span></p></div>
-      <div class="srcbox"><b><span class="t" data-en="Your original materials" data-vi="Tài liệu gốc của bạn">Your original materials</span></b><p><span class="t" data-en="Listen to the 20 Pronunciation (2018) units and watch the 16 Pronunciation Workshop videos, one lesson per page." data-vi="Nghe 20 unit Pronunciation (2018) và xem 16 video Pronunciation Workshop, mỗi bài là một trang.">Listen to the 20 Pronunciation (2018) units and watch the 16 Pronunciation Workshop videos, one lesson per page.</span></p>
-        <div class="readings"><button class="reading" type="button" data-opencourse="pron"><span class="t" data-en="Open Pronunciation (2018) ›" data-vi="Mở Pronunciation (2018) ›" data-inline="1">Open Pronunciation (2018) ›</span></button><button class="reading" type="button" data-opencourse="workshop"><span class="t" data-en="Open Pronunciation Workshop (video) ›" data-vi="Mở Pronunciation Workshop (video) ›" data-inline="1">Open Pronunciation Workshop (video) ›</span></button></div></div>
+    <section class="block sec compact" id="pron" aria-labelledby="pronTitle">
+      <div class="cprow"><div><div class="eyebrow"><span class="t" data-en="Pronunciation" data-vi="Luyện phát âm" data-inline="1">Pronunciation</span></div>
+        <h2 id="pronTitle" class="ctitle"><span class="t" data-en="20 units + 16 workshop videos" data-vi="20 unit + 16 video workshop" data-inline="1">20 units + 16 workshop videos</span></h2></div>
+        <div class="readings"><button class="reading" type="button" data-opencourse="pron"><span class="t" data-en="Pronunciation (2018) ›" data-vi="Pronunciation (2018) ›" data-both="vi">Pronunciation (2018) ›</span></button><button class="reading" type="button" data-opencourse="workshop"><span class="t" data-en="Workshop videos ›" data-vi="Video Workshop ›" data-both="vi">Workshop videos ›</span></button></div></div>
       <div hidden>
       <h3 class="subh" style="margin-top:0"><span class="t" data-en="Easily confused sounds" data-vi="Cặp âm dễ nhầm" data-inline="1">Easily confused sounds</span></h3>
       <div class="pairs" id="pairs"></div>
