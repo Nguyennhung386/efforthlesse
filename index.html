@@ -298,6 +298,24 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
 
 
 .shcard{border:2px solid #e4eedb;border-radius:20px;padding:clamp(16px,2.4vw,26px);display:grid;gap:14px}
+.shmain{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px;align-items:center}
+.shmain .big{justify-content:center;padding:14px 18px;font-size:16px;font-weight:600}
+.shmain .nav{width:46px;height:46px;justify-content:center;padding:0;font-size:22px}
+.say.rec.on{background:var(--tomato)}
+.shopt summary{display:inline-flex;cursor:pointer;list-style:none;padding:8px 14px;border-radius:999px;background:var(--meadow-2);font:500 14px/1 var(--body);color:var(--leaf-deep)}
+.shopt summary::-webkit-details-marker{display:none}
+.shopt .optbody{display:grid;gap:10px;margin-top:12px;padding:14px;border-radius:16px;background:#f4f8f1}
+.shres{border-radius:18px;background:#f4f8f1;padding:16px 18px;display:grid;gap:10px}
+.shres .hd{display:flex;align-items:center;gap:12px}
+.shres .sc{font:900 38px/1 var(--display);font-variant-numeric:tabular-nums}
+.shres .good{color:var(--leaf)}.shres .mid{color:#c98a12}.shres .low{color:var(--tomato)}
+.shres .cmp{margin:0;font-size:20px;line-height:1.6}
+.shres .cmp .ok{color:var(--leaf);font-weight:600}
+.shres .cmp .miss{color:var(--tomato);font-weight:600;text-decoration:underline wavy;text-underline-offset:4px}
+.shres .said{margin:0;color:#4a6450;font-size:15px;line-height:1.5}
+.shres .live{margin:0;font-size:18px;color:var(--leaf-ink);font-style:italic;min-height:1.5em}
+.shlist .best{margin-left:6px;font:600 12px/1 var(--body);color:var(--leaf);background:#e2f1d8;border-radius:999px;padding:3px 7px}
+@media (max-width:520px){.shmain{grid-template-columns:auto 1fr auto}.shmain .big.r{grid-column:1/-1;grid-row:2}}
 .shtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .shen{margin:0;font:600 clamp(22px,2.6vw,30px)/1.5 var(--body);color:var(--leaf-ink);transition:filter .3s}
 .shen .w{font:inherit;color:inherit;padding:0 1px;border-radius:6px;border-bottom:2px dotted transparent;cursor:pointer}
@@ -1056,7 +1074,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     afternoon:['noun','ˌɑːftəˈnuːn','ˌæftərˈnuːn','buổi chiều',[['the part of the day from midday until about six o\'clock','See you on Saturday afternoon.']]],
     usually:['adverb','ˈjuːʒuəli','ˈjuːʒuəli','thường thường',[['in the way that happens most often','I usually get up at six.']]]
   };
-  let SH={m:'sent',p:0,i:0,rep:1,spd:.85,acc:'us',hide:false,auto:false,c:0,l:0,t:0,chunk:0,crep:1,aspd:1};
+  let SH={m:'sent',p:0,i:0,rep:1,spd:.85,acc:'us',hide:false,auto:false,c:0,l:0,t:0,chunk:5,crep:1,aspd:1};
   try{Object.assign(SH,JSON.parse(localStorage.getItem('mb-shadow')||'{}'))}catch(e){}
   const saveSH=()=>{try{localStorage.setItem('mb-shadow',JSON.stringify(SH))}catch(e){}};
   let VOC=[]; try{VOC=JSON.parse(localStorage.getItem('mb-vocab')||'[]')||[]}catch(e){}
@@ -1145,7 +1163,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
       rec.start(); drawRec(); shStatus(T('Recording… say it, then press Stop.','Đang ghi âm… nói câu đó rồi bấm Dừng.'));
     }catch(e){ rec=null; drawRec(); shStatus(T('Recording is not available here. Open the app in Chrome or Safari (GitHub link) and allow the microphone.','Không ghi âm được ở đây. Hãy mở app bằng Chrome hoặc Safari (link GitHub) và cho phép dùng micro.')) }
   }
-  function clearRec(){ if(rec&&rec.state==='recording') rec.stop(); if(recURL) URL.revokeObjectURL(recURL); recURL='' }
+  function clearRec(){ RES=null; if(SR){try{SR.abort()}catch(e){} SR=null} clearTimeout(recTimer); if(rec&&rec.state==='recording'){ rec.onstop=null; rec.stop() } if(recURL) URL.revokeObjectURL(recURL); recURL='' }
 
   /* sentence by sentence */
   function sentWords(s){
@@ -1153,44 +1171,113 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
       return `<button class="w ${hasV(w)||stems(w).some(hasV)?'saved':''}" type="button" data-w="${m}">${m}</button>` }).join('');
   }
   function sentHtml(){
-    const P=PASS[SH.p], S=P.s[SH.i];
+    const P=PASS[SH.p], S=P.s[SH.i], best=SH.best||{};
     const opt=(act,v,cur,lab)=>`<button class="mini" type="button" data-act="${act}" data-arg="${v}" aria-pressed="${v==cur}">${lab}</button>`;
+    const on=rec&&rec.state==='recording';
     return `<div class="topics" role="group" aria-label="${T('Choose a passage','Chọn bài')}">${PASS.map((p,i)=>`<button class="chip" type="button" data-act="pass" data-arg="${i}" aria-pressed="${i===SH.p}">${esc(T(p.t,p.vi))}</button>`).join('')}</div>
     <div class="shcard">
-      <div class="shtop"><span class="eyebrow">${T('Sentence','Câu')} ${SH.i+1} / ${P.s.length}</span>
-        <span class="opts"><span class="lb">${T('Accent','Giọng')}</span>${opt('acc','us',SH.acc,'US')}${opt('acc','uk',SH.acc,'UK')}</span></div>
+      <div class="shtop"><span class="eyebrow">${T('Sentence','Câu')} ${SH.i+1} / ${P.s.length}</span></div>
       <p class="shen ${SH.hide?'hide':''}" id="shEn">${sentWords(S[0])}</p>
       <p class="shvi">${esc(S[1])}</p>
-      <div class="controls" style="margin:0">
-        <button class="say soft" type="button" data-act="prev" ${SH.i===0?'disabled':''} aria-label="${T('Previous sentence','Câu trước')}">‹</button>
-        <button class="say" type="button" data-act="play">${ICON} ${T('Listen & repeat','Nghe & nói theo')}</button>
-        <button class="say soft" type="button" data-act="halt">${T('Stop','Dừng')}</button>
-        <button class="say soft" type="button" data-act="next" ${SH.i===P.s.length-1?'disabled':''} aria-label="${T('Next sentence','Câu sau')}">›</button>
+      <div class="shmain">
+        <button class="say soft nav" type="button" data-act="prev" ${SH.i===0?'disabled':''} aria-label="${T('Previous sentence','Câu trước')}">‹</button>
+        <button class="say big" type="button" data-act="play" id="shPlay">${shPlaying?'■ '+T('Stop','Dừng'):ICON+' '+T('Listen','Nghe mẫu')}</button>
+        <button class="say big r rec ${on?'on':''}" type="button" data-act="srec" id="shRecBtn">${on?'■ '+T('Done','Xong'):'🎙 '+T('Say it','Đọc theo')}</button>
+        <button class="say soft nav" type="button" data-act="next" ${SH.i===P.s.length-1?'disabled':''} aria-label="${T('Next sentence','Câu sau')}">›</button>
       </div>
-      <div class="opts"><span class="lb">${T('Speed','Tốc độ')}</span>${[.6,.85,1].map(v=>opt('spd',v,SH.spd,v===.6?T('Slow','Chậm'):v===1?T('Natural','Tự nhiên'):T('Medium','Vừa'))).join('')}
-        <span class="lb" style="margin-left:10px">${T('Repeat','Lặp')}</span>${[1,3,5].map(v=>opt('rep',v,SH.rep,'×'+v)).join('')}
-        <button class="mini" type="button" data-act="auto" aria-pressed="${SH.auto}" style="margin-left:10px">${T('Auto-play all','Tự chạy cả bài')}</button>
-        <button class="mini" type="button" data-act="hide" aria-pressed="${SH.hide}">${T('Hide text','Ẩn chữ')}</button></div>
-      <div id="shRecBar">${recBar()}</div>
       <p class="turn" id="shStatus" aria-live="polite"></p>
+      <div id="shResult">${resHtml()}</div>
+      <details class="shopt" ${SH.opt?'open':''}><summary>⚙ ${T('Options','Tuỳ chọn')}</summary><div class="optbody">
+        <div class="opts"><span class="lb">${T('Accent','Giọng')}</span>${opt('acc','us',SH.acc,'US')}${opt('acc','uk',SH.acc,'UK')}</div>
+        <div class="opts"><span class="lb">${T('Speed','Tốc độ')}</span>${[.6,.85,1].map(v=>opt('spd',v,SH.spd,v===.6?T('Slow','Chậm'):v===1?T('Natural','Tự nhiên'):T('Medium','Vừa'))).join('')}</div>
+        <div class="opts"><span class="lb">${T('Repeat','Lặp')}</span>${[1,3,5].map(v=>opt('rep',v,SH.rep,'×'+v)).join('')}</div>
+        <div class="opts">${opt('auto',true,SH.auto,T('Auto-play all','Tự chạy cả bài'))}${opt('hide',true,SH.hide,T('Hide text','Ẩn chữ'))}</div>
+      </div></details>
       <div id="shLook">${lookHtml()}</div>
     </div>
-    <ol class="shlist">${P.s.map((s,i)=>`<li><button type="button" data-act="sent" data-arg="${i}" aria-current="${i===SH.i}"><span class="no">${String(i+1).padStart(2,'0')}</span><span>${esc(s[0])}${LANG!=='en'?`<small>${esc(s[1])}</small>`:''}</span></button></li>`).join('')}</ol>`;
+    <ol class="shlist">${P.s.map((s,i)=>{const k=SH.p+':'+i; return `<li><button type="button" data-act="sent" data-arg="${i}" aria-current="${i===SH.i}"><span class="no">${String(i+1).padStart(2,'0')}</span><span>${esc(s[0])}${best[k]!=null?`<span class="best">${best[k]}%</span>`:''}${LANG!=='en'?`<small>${esc(s[1])}</small>`:''}</span></button></li>`}).join('')}</ol>`;
+  }
+
+  /* record + score */
+  let shPlaying=false, SR=null, RES=null, recTimer=0;
+  const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+  function toks(w){
+    w=w.toLowerCase().replace(/’/g,"'").replace(/[^a-z0-9']/g,'');
+    if(/^\d+$/.test(w)&&+w<=12) w=NUMW[+w];
+    w=w.replace(/^can't$/,"can not").replace(/^won't$/,"will not").replace(/n't$/," not").replace(/'m$/," am").replace(/'re$/," are").replace(/'ll$/," will").replace(/'ve$/," have").replace(/'d$/," would").replace(/'s$/,"").replace(/'/g,'');
+    return w.split(' ').filter(Boolean);
+  }
+  function scoreIt(target,said){
+    const words=target.match(/[A-Za-z0-9][A-Za-z0-9'’]*/g)||[], tt=[], own=[];
+    words.forEach((w,i)=>toks(w).forEach(t=>{tt.push(t);own.push(i)}));
+    const st0=(said.match(/[A-Za-z0-9][A-Za-z0-9'’]*/g)||[]).flatMap(toks);
+    const ts=new Set(tt), st=[]; for(let i=0;i<st0.length;i++){ if(i+1<st0.length&&!ts.has(st0[i])&&ts.has(st0[i]+st0[i+1])){st.push(st0[i]+st0[i+1]);i++} else st.push(st0[i]) }
+    const n=tt.length,m=st.length,D=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+    for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=tt[i]===st[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+    const hit=new Array(n).fill(false); let i=0,j=0;
+    while(i<n&&j<m){ if(tt[i]===st[j]){hit[i]=true;i++;j++} else if(D[i+1][j]>=D[i][j+1]) i++; else j++ }
+    const okW=words.map((w,k)=>own.every((o,x)=>o!==k||hit[x]));
+    let pos=0; const html=target.replace(/[A-Za-z0-9][A-Za-z0-9'’]*/g,w=>`<span class="${okW[pos++]?'ok':'miss'}">${esc(w)}</span>`);
+    return {score:n?Math.round(hit.filter(Boolean).length/n*100):0,html,miss:okW.filter(x=>!x).length};
+  }
+  function resHtml(){
+    if(!RES) return '';
+    if(RES.busy) return `<div class="shres"><span class="eyebrow">${T('Listening to you…','Đang nghe bạn nói…')}</span><p class="live">${esc(RES.said||'')||'…'}</p></div>`;
+    const AUD=SH.m==='audio';
+    const btns=`<div class="controls" style="margin:0"><button class="say soft" type="button" data-act="mine" ${recURL?'':'disabled'}>${ICON} ${T('My voice','Giọng tôi')}</button>${AUD?'':`<button class="say soft" type="button" data-act="model">${ICON} ${T('Model','Giọng mẫu')}</button>`}<button class="say soft" type="button" data-act="srec">↻ ${T('Try again','Đọc lại')}</button></div>`;
+    if(RES.noSR) return `<div class="shres"><b>${T('Recorded.','Đã ghi âm.')}</b><p class="said">${T('This browser can’t score speech. Listen to your voice and the model to compare, or open the app in Chrome to get a score.','Trình duyệt này chưa chấm điểm được. Bạn nghe lại giọng mình và giọng mẫu để so sánh, hoặc mở app bằng Chrome để được chấm điểm.')}</p>${btns}</div>`;
+    if(!RES.said) return `<div class="shres"><b class="low">${T('I didn’t catch that.','Mình chưa nghe rõ.')}</b><p class="said">${T('Speak a little louder and closer to the microphone, then try again.','Bạn nói to và gần micro hơn một chút rồi thử lại nhé.')}${RES.err?' ('+esc(RES.err)+')':''}</p>${btns}</div>`;
+    if(AUD) return `<div class="shres"><span class="eyebrow">${T('I heard','Máy nghe được')}</span><p class="cmp">“${esc(RES.said)}”</p><p class="said">${T('Compare it with the part you just heard. Press play on the player to continue.','So với đoạn bạn vừa nghe. Bấm phát trên trình phát để nghe tiếp.')}</p>${btns}</div>`;
+    const r=scoreIt(PASS[SH.p].s[SH.i][0],RES.said), cl=r.score>=85?'good':r.score>=60?'mid':'low';
+    const msg=r.score>=85?T('Excellent!','Tuyệt vời!'):r.score>=60?T('Good, almost there.','Khá tốt, gần đúng rồi.'):T('Keep practising.','Cố thêm chút nữa nhé.');
+    return `<div class="shres"><div class="hd"><span class="sc ${cl}">${r.score}%</span><b class="${cl}">${msg}</b></div>
+      <p class="cmp">${r.html}</p>
+      <p class="said">${T('I heard','Máy nghe được')}: “${esc(RES.said)}”${r.miss?'<br>'+T('Red words were missed or unclear: listen to the model and try again.','Từ màu đỏ là từ bạn nói thiếu hoặc chưa rõ: nghe lại mẫu rồi đọc lại.'):''}</p>${btns}</div>`;
+  }
+  function drawRes(){ const b=document.getElementById('shResult'); if(b) b.innerHTML=resHtml(); if(RES&&!RES.busy) shStatus('');
+    const r=document.getElementById('shRecBtn'), on=rec&&rec.state==='recording';
+    if(r){ r.classList.toggle('on',!!on); r.innerHTML=on?'■ '+T('Done','Xong'):'🎙 '+T('Say it','Đọc theo') } }
+  function setPlayBtn(){ const b=document.getElementById('shPlay'); if(b) b.innerHTML=shPlaying?'■ '+T('Stop','Dừng'):ICON+' '+T('Listen','Nghe mẫu') }
+  function finishRec(){ clearTimeout(recTimer); if(SR){try{SR.stop()}catch(e){}} if(rec&&rec.state==='recording') rec.stop() }
+  async function sRecToggle(){
+    if(rec&&rec.state==='recording'){ finishRec(); return }
+    halt(); shStatus('');
+    let stream; try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}) }
+    catch(e){ shStatus(T('Recording is not available here. Open the app in Chrome or Safari (GitHub link) and allow the microphone.','Không ghi âm được ở đây. Hãy mở app bằng Chrome hoặc Safari (link GitHub) và cho phép dùng micro.')); return }
+    const parts=[]; rec=new MediaRecorder(stream);
+    rec.ondataavailable=e=>{if(e.data.size) parts.push(e.data)};
+    RES={busy:true,said:''};
+    rec.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); if(recURL) URL.revokeObjectURL(recURL);
+      recURL=URL.createObjectURL(new Blob(parts,{type:rec.mimeType||'audio/webm'}));
+      const fin=()=>{ RES.busy=false; if(RES.said&&!RES.noSR&&SH.m==='sent'){ const sc=scoreIt(PASS[SH.p].s[SH.i][0],RES.said).score, k=SH.p+':'+SH.i;
+          SH.best=SH.best||{}; if(SH.best[k]==null||sc>SH.best[k]){ SH.best[k]=sc; saveSH(); const li=document.querySelector(`.shlist [data-arg="${SH.i}"] span:not(.no)`); if(li){ let bt=li.querySelector('.best'); if(!bt){bt=document.createElement('span');bt.className='best';li.insertBefore(bt,li.querySelector('small'))} bt.textContent=sc+'%' } } }
+        drawRes() };
+      if(SR){ const s0=SR; s0.onend=()=>{SR=null;fin()}; setTimeout(()=>{ if(SR===s0){SR=null;fin()} },1500) } else fin() };
+    const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(R){ try{ SR=new R(); SR.lang=SH.acc==='uk'?'en-GB':'en-US'; SR.interimResults=true; SR.continuous=false; SR.maxAlternatives=1;
+        SR.onresult=e=>{ let t=''; for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript+' '; RES.said=t.trim(); const l=document.querySelector('#shResult .live'); if(l) l.textContent=RES.said||'…' };
+        SR.onerror=e=>{ if(e.error!=='no-speech'&&e.error!=='aborted') RES.err=e.error };
+        SR.onend=()=>{ SR=null; finishRec() };
+        SR.start() }catch(e){ SR=null; RES.noSR=true } }
+    else RES.noSR=true;
+    rec.start(); drawRes();
+    shStatus(SH.m==='sent'?T('Say the sentence now. It stops by itself when you finish.','Bạn đọc câu đó ngay bây giờ. Đọc xong máy tự dừng.'):T('Repeat the part you just heard. It stops by itself when you finish.','Nói lại đoạn vừa nghe. Nói xong máy tự dừng.'));
+    const nw=SH.m==='sent'?PASS[SH.p].s[SH.i][0].split(/\s+/).length:SH.chunk?SH.chunk*3:12; recTimer=setTimeout(finishRec,Math.max(7000,nw*900+4000));
   }
   function gapFor(s,r){ return Math.round(s.split(/\s+/).length*380/r)+900 }
   function playSent(){
-    const tok=++shTok; stop(); let left=SH.rep;
+    const tok=++shTok; stop(); let left=SH.rep; shPlaying=true; setPlayBtn();
     const go=()=>{ if(tok!==shTok) return; const s=PASS[SH.p].s[SH.i][0];
       shStatus(T('Listen…','Nghe…'));
       vSpeak(s,SH.acc,SH.spd,()=>{ if(tok!==shTok) return; left--;
         shStatus(T('Your turn: say it out loud, same rhythm','Đến lượt bạn: nói to theo, giữ đúng nhịp'));
         setTimeout(()=>{ if(tok!==shTok) return;
           if(left>0) go();
-          else if(SH.auto&&SH.i<PASS[SH.p].s.length-1){ SH.i++; saveSH(); clearRec(); drawBody(); left=SH.rep; go() }
-          else shStatus(SH.auto?T('Finished the passage. Great work!','Xong cả bài rồi, giỏi lắm!'):T('Now record yourself and compare.','Giờ hãy ghi âm giọng mình và so sánh.')) },gapFor(s,SH.spd)) }) };
+          else if(SH.auto&&SH.i<PASS[SH.p].s.length-1){ SH.i++; saveSH(); clearRec(); drawBody(); setPlayBtn(); left=SH.rep; go() }
+          else { shPlaying=false; setPlayBtn(); shStatus(SH.auto?T('Finished the passage. Great work!','Xong cả bài rồi, giỏi lắm!'):T('Now press “Say it” and read the sentence.','Giờ bấm "Đọc theo" và đọc lại câu.')) } },gapFor(s,SH.spd)) }) };
     go();
   }
-  function halt(){ shTok++; stop(); const a=document.getElementById('shAud'); if(a) a.pause(); ck=null }
+  function halt(){ shTok++; shPlaying=false; setPlayBtn(); stop(); const a=document.getElementById('shAud'); if(a) a.pause(); ck=null }
 
   /* original lesson audio */
   let ck=null, AB={a:null,b:null};
@@ -1222,8 +1309,9 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
       <div class="opts"><span class="lb">${T('Pause every','Dừng sau mỗi')}</span>${[0,3,5,8].map(v=>opt('chunk',v,SH.chunk,v?v+'s':T('Off','Tắt'))).join('')}
         <span class="lb" style="margin-left:10px">${T('Repeat part','Lặp đoạn')}</span>${[1,2,3].map(v=>opt('crep',v,SH.crep,'×'+v)).join('')}
         <span class="lb" style="margin-left:10px">${T('Speed','Tốc độ')}</span>${[.75,.9,1].map(v=>opt('aspd',v,SH.aspd,v+'x')).join('')}</div>
-      <div id="shRecBar">${recBar()}</div>
+      <div class="controls" style="margin:0"><button class="say big rec" type="button" data-act="srec" id="shRecBtn">🎙 ${T('Say it','Đọc theo')}</button></div>
       <p class="turn" id="shStatus" aria-live="polite"></p>
+      <div id="shResult">${resHtml()}</div>
     </div>`;
   }
   function updAB(){ const g=id=>document.getElementById(id); if(!g('abA')) return;
@@ -1239,7 +1327,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
       if(!ck) ck={s:a.currentTime,e:a.currentTime+SH.chunk,left:SH.crep};
       if(!ck.wait&&a.currentTime>=ck.e){
         ck.wait=true; ck.left--; a.pause();
-        shStatus(T('Your turn: repeat that part out loud','Đến lượt bạn: nói lại đoạn vừa nghe'));
+        shStatus(T('Your turn: repeat that part out loud (or press “Say it” to check)','Đến lượt bạn: nói lại đoạn vừa nghe (hoặc bấm "Đọc theo" để kiểm tra)'));
         const t=++shTok, wait=SH.chunk*1150/SH.aspd+500;
         setTimeout(()=>{ if(t!==shTok||!ck) return; ck.wait=false;
           if(ck.left>0) a.currentTime=ck.s; else ck={s:ck.e,e:ck.e+SH.chunk,left:SH.crep};
@@ -1285,12 +1373,13 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     drawBody();
   }
   drawShadow();
+  shRoot.addEventListener('toggle',e=>{ if(e.target.classList&&e.target.classList.contains('shopt')){ SH.opt=e.target.open; saveSH() } },true);
   shRoot.addEventListener('submit',e=>{ e.preventDefault(); const i=document.getElementById('vbNew'); const w=i&&i.value.trim(); if(w) openLook(w.split(/\s+/)[0],'') });
   shRoot.addEventListener('input',e=>{ if(e.target.id==='vbQ'){ VQ=e.target.value; const pos=e.target.selectionStart; drawBody(); const q=document.getElementById('vbQ'); q.focus(); try{q.setSelectionRange(pos,pos)}catch(x){} } });
   shRoot.addEventListener('change',e=>{
     const t=e.target;
     if(t.dataset.vi!=null){ const v=VOC.find(x=>x.w===t.dataset.vi); if(v&&t.value.trim()){ v.vi=t.value.trim(); saveV(); drawBody() } return }
-    const act=t.dataset.act; if(!act) return; halt(); ck=null; AB={a:null,b:null};
+    const act=t.dataset.act; if(!act) return; halt(); ck=null; AB={a:null,b:null}; clearRec();
     if(act==='selc'){SH.c=+t.value;SH.l=0;SH.t=0} if(act==='sell'){SH.l=+t.value;SH.t=0} if(act==='selt') SH.t=+t.value;
     saveSH(); drawBody();
   });
@@ -1303,12 +1392,12 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
       case 'pass': halt(); clearRec(); LOOK=null; SH.p=+arg; SH.i=0; saveSH(); drawBody(); break;
       case 'sent': halt(); clearRec(); LOOK=null; SH.i=+arg; saveSH(); drawBody(); playSent(); break;
       case 'prev': case 'next': halt(); clearRec(); LOOK=null; SH.i+=act==='next'?1:-1; saveSH(); drawBody(); playSent(); break;
-      case 'play': playSent(); break;
+      case 'play': if(shPlaying){ halt(); shStatus('') } else { if(rec&&rec.state==='recording') finishRec(); playSent() } break;
+      case 'srec': sRecToggle(); break;
+      case 'model': halt(); vSpeak(PASS[SH.p].s[SH.i][0],SH.acc,SH.spd); break;
       case 'halt': halt(); shStatus(''); break;
-      case 'spd': SH.spd=+arg; saveSH(); drawBody(); break;
-      case 'rep': SH.rep=+arg; saveSH(); drawBody(); break;
-      case 'acc': SH.acc=arg; saveSH(); drawBody(); break;
-      case 'auto': SH.auto=!SH.auto; saveSH(); drawBody(); break;
+      case 'spd': case 'rep': case 'acc': SH[act]=act==='acc'?arg:+arg; saveSH(); b.parentNode.querySelectorAll(`[data-act="${act}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b)); break;
+      case 'auto': SH.auto=!SH.auto; saveSH(); b.setAttribute('aria-pressed',SH.auto); break;
       case 'hide': SH.hide=!SH.hide; saveSH(); document.getElementById('shEn').classList.toggle('hide',SH.hide); b.setAttribute('aria-pressed',SH.hide); break;
       case 'rec': halt(); toggleRec(); break;
       case 'mine': if(recURL){ halt(); if(recPlay) recPlay.pause(); recPlay=new Audio(recURL); recPlay.play().catch(()=>{}) } break;
