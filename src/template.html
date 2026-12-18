@@ -357,6 +357,18 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
 @media (max-width:820px){.jumpbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}.jumpbar a{background:rgba(255,255,255,.92);color:var(--leaf-deep);text-decoration:none;font:600 14px/1 var(--body);padding:10px 14px;border-radius:999px}}
 .sec.compact{padding:clamp(14px,2vw,22px) clamp(16px,2.4vw,28px)}.cprow{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.ctitle{margin:6px 0 0;font:900 clamp(20px,2.4vw,26px)/1.15 var(--display);color:var(--leaf-deep)}.cprow .readings{margin:0}
 #shadowing .sechead{display:none}
+.minibar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-left,0px));background:rgba(233,241,226,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #d3e2c8}
+.minibar .mhome{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:var(--leaf);color:#fff;font:600 14px/1 var(--body);border:0}
+.minibar .mtitle{font:900 18px/1.1 var(--display);color:var(--leaf-deep);flex:1 1 120px;min-width:0}
+.mlang{display:flex;gap:2px;padding:3px;border-radius:999px;background:#fff}
+.mlang button{padding:7px 11px;border-radius:999px;font:600 12.5px/1 var(--body);color:var(--leaf-deep)}
+.mlang button[aria-pressed="true"]{background:var(--leaf);color:#fff}
+.mlinks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.more button{background:var(--paper);border-radius:18px;padding:16px;text-align:left;display:grid;gap:4px;box-shadow:0 10px 24px rgba(47,79,51,.08);transition:transform .2s}
+.more button:hover{transform:translateY(-3px)}
+.more b{font:900 19px/1.15 var(--display);color:var(--leaf-deep)}.more small{font-size:13.5px;line-height:1.4;color:#5c7461}
+@media (max-width:640px){.more{grid-template-columns:1fr}}
 /* ---------- PHONES ---------- */
 @media (max-width:820px){
   .hero{height:auto;padding-bottom:28px}
@@ -448,17 +460,19 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
   </div>
 </header>
 
+<div class="minibar" id="minibar" hidden><button class="mhome" type="button" id="mHome">‹ <span class="t" data-en="Home" data-vi="Trang chủ" data-both="vi">Home</span></button><span class="mtitle" id="mTitle"></span>
+  <div class="mlang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="vi">VI</button><button type="button" data-lang="both">EN+VI</button></div></div>
 <main class="room" id="room">
   <div class="wrap">
     <section class="block" id="book" aria-labelledby="bookTitle">
-      <div class="sechead" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
-        <div><div class="eyebrow"><span class="t" data-en="Courses" data-vi="Khoá học" data-inline="1">Courses</span></div><h2 id="bookTitle"><span class="t" data-en="Your course library" data-vi="Tủ sách khoá học của bạn">Your course library</span></h2>
-        <p><span class="t" data-en="Each course is its own book. Open one and every page is a lesson: tap a listen button named after the original file, open the PDF reading, then turn the page." data-vi="Mỗi khoá là một cuốn sách riêng. Mở một khoá, mỗi trang là một bài: bấm nút nghe theo đúng tên tệp gốc, mở bài đọc PDF, rồi lật sang trang sau.">Each course is its own book. Open one and every page is a lesson: tap a listen button named after the original file, open the PDF reading, then turn the page.</span></p></div>
-        <div style="display:grid;gap:8px;justify-items:end"><span class="modebadge" id="modeBadge"></span>
-        <label class="say soft" id="pickWrap" for="pickDir" style="cursor:pointer"><span class="t" data-en="Choose the Effortless English folder on this device" data-vi="Chọn thư mục Effortless English trên máy này" data-inline="1">Choose the Effortless English folder on this device</span></label>
+      <div class="sechead cprow" style="margin-bottom:14px">
+        <div><div class="eyebrow"><span class="t" data-en="Courses" data-vi="Khoá học" data-inline="1">Courses</span></div><h2 id="bookTitle" class="ctitle"><span class="t" data-en="Your course library" data-vi="Tủ sách khoá học của bạn" data-inline="1">Your course library</span></h2></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="modebadge" id="modeBadge"></span>
+        <label class="say soft" id="pickWrap" for="pickDir" style="cursor:pointer;font-size:13.5px;padding:8px 12px"><span class="t" data-en="Choose folder on this device" data-vi="Chọn thư mục trên máy" data-both="vi">Choose folder on this device</span></label>
         <input type="file" id="pickDir" webkitdirectory directory multiple hidden></div>
       </div>
       <div class="courses" id="shelf" role="group" aria-label="Chọn khoá"></div>
+      <div class="more" id="more"><button type="button" data-view="pronunciation"><b><span class="t" data-en="Pronunciation" data-vi="Luyện phát âm" data-both="vi">Pronunciation</span></b><small><span class="t" data-en="Pronunciation (2018) and the workshop videos" data-vi="Pronunciation (2018) và video Workshop" data-both="vi">Pronunciation (2018)</span></small></button><button type="button" data-view="shadowing"><b>Shadowing</b><small><span class="t" data-en="Speak along with your course audio" data-vi="Nói đuổi theo audio khoá học" data-both="vi">Speak along</span></small></button><button type="button" data-view="speaking"><b><span class="t" data-en="Speaking" data-vi="Giao tiếp" data-both="vi">Speaking</span></b><small><span class="t" data-en="Pimsleur English and role-play" data-vi="Pimsleur English và hội thoại nhập vai" data-both="vi">Pimsleur English</span></small></button></div>
       <div id="reader" hidden>
       <div class="readerhead"><button class="say soft" type="button" id="backShelf">‹ Tất cả khoá học</button><div><div class="eyebrow" id="rdYear"></div><h3 id="rdName"></h3></div></div>
       <div class="book">
@@ -539,11 +553,6 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
       <p class="turn" id="turn" aria-live="polite"></p>
     </section>
 
-    <div class="method">
-      <div><b>Listen a lot</b><p><span class="t" data-en="Listen to one story many times a day. Your ears get used to it first, and your mouth follows." data-vi="Nghe một câu chuyện nhiều lần trong ngày. Tai quen trước, miệng sẽ theo sau.">Listen to one story many times a day. Your ears get used to it first, and your mouth follows.</span></p></div>
-      <div><b>Learn phrases</b><p><span class="t" data-en="Learn whole phrases from sentences, not single words. Every card has an example sentence." data-vi="Học cả cụm từ trong câu, không học từ đơn lẻ. Mỗi thẻ đều có câu ví dụ.">Learn whole phrases from sentences, not single words. Every card has an example sentence.</span></p></div>
-      <div><b>Answer fast</b><p><span class="t" data-en="Answer questions fast in English, like the “point of view” part of Effortless English." data-vi="Trả lời câu hỏi thật nhanh bằng tiếng Anh, giống phần &quot;point of view&quot; của Effortless English.">Answer questions fast in English, like the “point of view” part of Effortless English.</span></p></div>
-    </div>
     <p class="foot">EfforthlessE · <span class="t" data-en="progress is saved in this browser." data-vi="tiến độ được lưu trên trình duyệt này.">progress is saved in this browser.</span></p>
   </div>
 </main>
@@ -775,16 +784,17 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     const go=e.target.closest('[data-go]'); if(go){e.preventDefault();goRoom(go.dataset.go);return}
     const gt=e.target.closest('[data-go-tab]'); if(gt){setTab(gt.dataset.goTab);return}
     const t=e.target.closest('.tab'); if(t){setTab(t.dataset.tab);return}
-    const c=e.target.closest('.card'); if(c){openCourse(+c.dataset.i);document.getElementById('book').scrollIntoView({behavior:'smooth'});return}
+    const c=e.target.closest('.card'); if(c){goCourse(+c.dataset.i);return}
     const p=e.target.closest('[data-pick]'); if(p){cur=+p.dataset.pick;renderPick();setTab(tab);return}
-    const j=e.target.closest('[data-jump]'); if(j){e.preventDefault();document.getElementById(j.dataset.jump).scrollIntoView({behavior:'smooth'});return}
+    const j=e.target.closest('[data-jump]'); if(j){e.preventDefault();goView({book:'',pron:'pronunciation',talk:'speaking',shadowing:'shadowing'}[j.dataset.jump]||'');return}
+    const vw=e.target.closest('[data-view]'); if(vw){goView(vw.dataset.view);return}
     const co=e.target.closest('[data-course]'); if(co){
       if(co.dataset.course==='pron'){document.getElementById('pron').scrollIntoView({behavior:'smooth'});return}
       cur=LESSONS.findIndex(L=>L.course===co.dataset.course); renderPick(); setTab('story');
       if(co.classList.contains('course')) document.getElementById('roomTitle').scrollIntoView({behavior:'smooth',block:'start'});
       return}
   });
-  document.getElementById('heroListen').onclick=()=>{document.getElementById('shadowing').scrollIntoView({behavior:'smooth'})};
+  document.getElementById('heroListen').onclick=()=>goView('shadowing');
 
   /* ---------- E-book ---------- */
   const LIB=/*LIB*/[]/*END*/;
@@ -801,6 +811,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
   const BASE=(window.EFF_BASE||'').replace(/\/?$/,'/').replace(/^\/$/,'');
   const srcUrl=p=>{if(LOCAL) return localUrl(p); if(BASE&&!PICK.has(p)) return BASE+localUrl(p); const f=PICK.get(p); if(!f) return null; if(!BLOB.has(p)) BLOB.set(p,URL.createObjectURL(f)); return BLOB.get(p)};
   const folderUrl=IDS['']?'https://drive.google.com/drive/folders/'+IDS['']:null;
+  const hideTools=()=>{ if(BASE||LOCAL){ const w=document.getElementById('pickWrap'); if(w) w.hidden=true; const m=document.getElementById('modeBadge'); if(m) m.hidden=true } };
   const setBadge=()=>{document.getElementById('modeBadge').textContent=PICK.size?T('Using ','Đang dùng ')+PICK.size+T(' files on this device',' tệp trên máy này'):LOCAL?T('Using files on this computer','Đang dùng tệp trên máy tính'):BASE?T('Playing from your library','Phát từ kho tài liệu của bạn'):T('No course files on this device yet','Chưa có tệp khoá học trên máy này')};
   setBadge();
   let B={c:0,l:0,seen:{}};
@@ -829,7 +840,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     document.getElementById('shelf').hidden=true; document.getElementById('reader').hidden=false;
     drawToc(); drawPage();
   }
-  function closeCourse(){ if(audioEl) audioEl.pause(); B.open=false; saveB(); document.getElementById('reader').hidden=true; document.getElementById('shelf').hidden=false; document.getElementById('book').scrollIntoView({behavior:'smooth',block:'start'}) }
+  function closeCourse(){ if(audioEl) audioEl.pause(); B.open=false; saveB(); document.getElementById('reader').hidden=true; document.getElementById('shelf').hidden=false }
   function drawToc(){
     const C=LIB[B.c]; if(!C) return;
     const no=(L,i)=>C.id==='method'||C.id==='workshop'||C.id==='pimsleur'?String(i+1).padStart(2,'0'):String(L.n).padStart(2,'0');
@@ -910,9 +921,9 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     B.l=l; saveB(); drawToc(); drawPage();
     document.getElementById('book').scrollIntoView({behavior:'smooth',block:'start'});
   }
-  document.getElementById('shelf').addEventListener('click',e=>{const b=e.target.closest('[data-shelf]');if(!b)return;openCourse(+b.dataset.shelf);document.getElementById('book').scrollIntoView({behavior:'smooth',block:'start'})});
-  document.getElementById('backShelf').onclick=closeCourse;
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-opencourse]');if(!b)return;const i=LIB.findIndex(c=>c.id===b.dataset.opencourse);if(i<0)return;openCourse(i);document.getElementById('book').scrollIntoView({behavior:'smooth',block:'start'})});
+  document.getElementById('shelf').addEventListener('click',e=>{const b=e.target.closest('[data-shelf]');if(!b)return;goCourse(+b.dataset.shelf)});
+  document.getElementById('backShelf').onclick=()=>goView('');
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-opencourse]');if(!b)return;const i=LIB.findIndex(c=>c.id===b.dataset.opencourse);if(i<0)return;goCourse(i)});
   document.getElementById('toc').addEventListener('click',e=>{const b=e.target.closest('[data-toc]');if(!b)return;if(audioEl)audioEl.pause();B.l=+b.dataset.toc;saveB();drawToc();drawPage()});
   document.getElementById('tocsel').onchange=e=>{if(audioEl)audioEl.pause();B.l=+e.target.value;saveB();drawToc();drawPage()};
   let tx=null; const pgEl=document.getElementById('page');
@@ -937,13 +948,13 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     document.querySelectorAll('.t').forEach(el=>{const en=el.dataset.en, vi=el.dataset.vi;
       if(LANG==='en') el.textContent=en; else if(LANG==='vi'||el.dataset.both==='vi') el.textContent=vi;
       else el.innerHTML=esc(en)+(el.dataset.inline&&!el.closest('.hero')?'<span class="t2 in"> · '+esc(vi)+'</span>':'<span class="t2">'+esc(vi)+'</span>')});
-    document.querySelectorAll('.langsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
+    document.querySelectorAll('.langsw button,.mlang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
   }
-  document.querySelector('.langsw').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;
+  document.querySelectorAll('.langsw,.mlang').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;
     LANG=b.dataset.lang; try{localStorage.setItem('mb-lang',LANG)}catch(x){}
-    applyLang(); setBadge(); viTxt(); drawShelf(); renderCards(); drawShadow(); earRound(); setTab(tab); if(B.open) openCourse(B.c,true)});
-  applyLang();
-  drawShelf(); if(B.open) openCourse(B.c,true);
+    applyLang(); setBadge(); viTxt(); drawShelf(); renderCards(); drawShadow(); earRound(); setTab(tab); if(B.open) openCourse(B.c,true); route(true)}));
+  applyLang(); hideTools();
+  drawShelf();
 
   /* Courses */
 
@@ -1455,5 +1466,33 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     const keepT=getComputedStyle(el).transform; const end=keepT==='none'?'none':keepT;
     go(el,[{transform:`translateY(30px) ${end==='none'?'':end}`,opacity:0},{transform:end,opacity:1}],900+i*90,700);
   });
+
+  /* Pages (hash routing): #/  #/course/<id>  #/pronunciation  #/shadowing  #/speaking */
+  const VIEWS={'':['book'],course:['book'],pronunciation:['pron'],shadowing:['shadowing'],speaking:['talk']};
+  const ALLV=['book','pron','shadowing','talk'];
+  const goView=v=>{ const h=v?'#/'+v:'#/'; if(location.hash===h||(!v&&(location.hash===''||location.hash==='#'))) route(); else location.hash=h };
+  const goCourse=i=>{ location.hash='#/course/'+LIB[i].id };
+  function viewTitle(v,C){ return v==='course'?cname(C):v==='pronunciation'?T('Pronunciation','Luyện phát âm'):v==='shadowing'?'Shadowing':v==='speaking'?T('Speaking','Giao tiếp'):'' }
+  function route(rerender){
+    const m=(location.hash||'').replace(/^#\/?/,'').split('/'); let v=m[0]||'', C=null, idx=-1;
+    if(v==='course'){ idx=LIB.findIndex(c=>c.id===m[1]); if(idx<0){ v=''; } else C=LIB[idx] }
+    if(!(v in VIEWS)) v='';
+    halt&&halt(); if(audioEl) audioEl.pause(); stop();
+    const home=v==='';
+    document.getElementById('top').hidden=!home;
+    document.getElementById('minibar').hidden=home;
+    document.getElementById('mTitle').textContent=viewTitle(v,C);
+    ALLV.forEach(id=>document.getElementById(id).hidden=!VIEWS[v].includes(id));
+    document.getElementById('more').hidden=v!=='';
+    document.querySelector('#book .sechead').hidden=v==='course';
+    if(v==='course'){ openCourse(idx,B.open&&B.c===idx) }
+    else { B.open=false; saveB(); document.getElementById('reader').hidden=true; document.getElementById('shelf').hidden=false }
+    if(v==='shadowing') drawBody();
+    if(!rerender) scrollTo(0,0);
+    setU();
+  }
+  document.getElementById('mHome').onclick=()=>goView('');
+  addEventListener('hashchange',()=>route());
+  route();
 })();
 </script>
