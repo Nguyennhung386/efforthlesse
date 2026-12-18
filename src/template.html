@@ -490,7 +490,6 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
         <button class="tab" role="tab" id="tab-story" data-tab="story" aria-selected="true">Story<small>Nghe truyện</small></button>
         <button class="tab" role="tab" id="tab-words" data-tab="words" aria-selected="false">Words<small>Thẻ từ vựng</small></button>
         <button class="tab" role="tab" id="tab-listen" data-tab="listen" aria-selected="false">Listen &amp; tap<small>Nghe và chọn</small></button>
-        <button class="tab" role="tab" id="tab-answer" data-tab="answer" aria-selected="false">Answer<small>Hỏi và trả lời</small></button>
       </div>
       <div class="pane" id="pane" role="tabpanel"></div>
     </section>
@@ -663,7 +662,7 @@ html[data-lang="en"] .bub .vi,html[data-lang="en"] .ans em,html[data-lang="en"] 
     document.getElementById('roomTitle').textContent=LESSONS[cur].title;
   }
   function setTab(t){
-    stop(); tab=t;
+    if(t==='answer') t='story'; stop(); tab=t;
     document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
     document.getElementById('pane').setAttribute('aria-labelledby','tab-'+t);
     ({story:paneStory,words:paneWords,listen:paneListen,answer:paneAnswer})[t]();
